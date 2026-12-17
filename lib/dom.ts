@@ -225,8 +225,15 @@ export function collapseTargets(roots: Element[]): Set<Element> {
 }
 
 type SavedStyle = { value: string; priority: string; applied: string; appliedPriority: string };
+// crypto.randomUUID is secure-context only, so plain http pages get bytes from getRandomValues.
+function randomSuffix(): string {
+  if (typeof crypto.randomUUID === "function") return crypto.randomUUID().replaceAll("-", "");
+  return [...crypto.getRandomValues(new Uint8Array(16))]
+    .map((byte) => byte.toString(16).padStart(2, "0"))
+    .join("");
+}
 export function createCleaner(doc: Document) {
-  const attribute = `data-unclutter-${crypto.randomUUID().replaceAll("-", "")}`;
+  const attribute = `data-unclutter-${randomSuffix()}`;
   const style = doc.createElement("style");
   style.textContent = `[${attribute}] { display: none !important; min-height: 0 !important; height: 0 !important; margin: 0 !important; padding: 0 !important; }`;
   const marked = new Set<Element>();
